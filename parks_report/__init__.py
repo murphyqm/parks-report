@@ -133,7 +133,30 @@ def load_parks(authorities):
     return parks
 
 def summarise_authorities(parks):
-    pass
+    authority_stats = (
+        parks.groupby(
+            ["region_code", "region_name", "authority_code", "authority_name"],
+            as_index=False,
+        )
+        .agg(
+            park_count=("park_name", "size"),
+            total_area_m2=("area_m2", lambda values: values.sum(min_count=1)),
+            mean_area_m2=("area_m2", "mean"),
+            median_area_m2=("area_m2", "median"),
+            missing_area_count=("area_m2", lambda values: values.isna().sum()),
+        )
+    )
+    return authority_stats
     
 def summarise_regions(parks):
-    pass
+    region_stats = (
+        parks.groupby(["region_code", "region_name"], as_index=False)
+        .agg(
+            park_count=("park_name", "size"),
+            total_area_m2=("area_m2", lambda values: values.sum(min_count=1)),
+            mean_area_m2=("area_m2", "mean"),
+            median_area_m2=("area_m2", "median"),
+            missing_area_count=("area_m2", lambda values: values.isna().sum()),
+        )
+    )
+    return region_stats
